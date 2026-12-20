@@ -1,0 +1,62 @@
+name: CI Pipeline (RM)
+# Bài 3a/3c: commit có nhắc issue (#n) → chạy test →
+#   pass: comment "Build passed" + cập nhật label trạng thái của issue
+#   fail: tạo issue bug, gán cho người commit, thêm label bug
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest
+
+      - name: Chạy test
+        id: tests
+        continue-on-error: true
+        run: python -m pytest -q 2>&1 | tee test-output.txt
+
+      - name: Lấy các issue được nhắc trong commit
+        id: refs
+        env:
+          MSGS: ${{ join(github.event.commits.*.message, ' ') }}
+        run: |
+          nums=$(echo "$MSGS" | grep -oE '#[0-9]+' | tr -d '#' | sort -u | tr '\n' ' ')
+          echo "issues=$nums" >> "$GITHUB_OUTPUT"
+          echo "Issue được nhắc: ${nums:-không có}"
+
+      - name: "Nếu PASS: comment + cập nhật trạng thái"
+        if: steps.tests.outcome == 'success'
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          for n in ${{ steps.refs.outputs.issues }}; do
+            gh issue comment "$n" --body "✅ **Build passed** cho commit \`${GITHUB_SHA::7}\` – [xem log]($RUN_URL)"
+            gh issue edit "$n" --remove-label "status: approved" --remove-label "status: in-progress" \
+                               --add-label "status: done" || true
+          done
+
+      - name: "Nếu FAIL: tạo bug, gán assignee, thêm label bug"
+        if: steps.tests.outcome == 'failure'
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          related=""; for n in ${{ steps.refs.outputs.issues }}; do related="$related #$n"; done
+          {
+            echo "Build **thất bại** ở commit \`${GITHUB_SHA::7}\` do @${{ github.actor }} đẩy lên."
+            echo; echo "Yêu cầu liên quan:${related:- (không có)}"
+            echo; echo "Log: $RUN_URL"
+            echo; echo '```'; tail -n 30 test-output.txt; echo '```'
+          } > bug.md
+          gh issue create --title "[BUG] Build failed – ${GITHUB_SHA::7}" \
+            --body-file bug.md --label bug --assignee "${{ github.actor }}"
+          exit 1

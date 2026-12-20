@@ -1,0 +1,35 @@
+name: "User Story / Use Case (UC)"
+description: "Use case hoặc user story, hiện thực một FEAT"
+title: "[UC-xx] "
+labels: ["use-case", "status: draft"]
+body:
+  - type: input
+    id: uc_id
+    attributes: { label: "UC ID", placeholder: "UC-01" }
+    validations: { required: true }
+  - type: input
+    id: feat
+    attributes: { label: "FEAT cha", description: "Bắt buộc để truy vết", placeholder: "FEAT: #3" }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes:
+      label: "User story"
+      value: "Là <vai trò>, tôi muốn <mục tiêu> để <lợi ích>."
+    validations: { required: true }
+  - type: textarea
+    id: flow
+    attributes:
+      label: "Luồng chính"
+      value: |
+        1.
+        2.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Tiêu chí chấp nhận (Given/When/Then)"
+      value: |
+        - Given ... When ... Then ...
+  - type: dropdown
+    id: moscow
+    attributes: { label: "MoSCoW", options: ["Must", "Should", "Could", "Won't"] }

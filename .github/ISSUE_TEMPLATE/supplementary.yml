@@ -1,0 +1,21 @@
+name: "Supplementary Requirement (SUPL)"
+description: "Yêu cầu phi chức năng theo FURPS+"
+title: "[SUPL-xx] "
+labels: ["supplementary", "status: draft"]
+body:
+  - type: input
+    id: supl_id
+    attributes: { label: "SUPL ID", placeholder: "SUPL-01" }
+    validations: { required: true }
+  - type: dropdown
+    id: furps
+    attributes: { label: "FURPS+", options: ["Functionality", "Usability", "Reliability", "Performance", "Supportability", "+ (Design/Security/Legal)"] }
+    validations: { required: true }
+  - type: input
+    id: links
+    attributes: { label: "Liên kết UC và FEAT", placeholder: "UC: #7, FEAT: #3" }
+    validations: { required: true }
+  - type: textarea
+    id: statement
+    attributes: { label: "Phát biểu đo được", placeholder: "Hệ thống phải ... trong ≤ ... với ..." }
+    validations: { required: true }

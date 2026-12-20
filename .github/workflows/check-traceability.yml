@@ -1,0 +1,46 @@
+name: Check Traceability
+# Bài 1g: mỗi tuần tìm các UC (label use-case) chưa liên kết tới một FEAT hợp lệ.
+on:
+  schedule:
+    - cron: "0 1 * * 1"   # 08:00 sáng thứ Hai giờ Việt Nam (01:00 UTC)
+  workflow_dispatch: {}   # cho phép bấm chạy tay khi demo
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tìm UC không liên kết FEAT
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const all = await github.paginate(github.rest.issues.listForRepo,
+              { owner, repo, state: "open", per_page: 100 });
+            const issues = all.filter(i => !i.pull_request);
+            const has = (i, name) => i.labels.some(l => (l.name || l) === name);
+            const feats = new Set(issues.filter(i => has(i, "feature")).map(i => i.number));
+            const ucs = issues.filter(i => has(i, "use-case"));
+
+            const gaps = [];
+            for (const uc of ucs) {
+              const m = (uc.body || "").match(/FEAT:\s*#(\d+)/i);
+              if (!m) { gaps.push(`- #${uc.number} ${uc.title}: thiếu dòng "FEAT: #n"`); continue; }
+              if (!feats.has(Number(m[1]))) gaps.push(`- #${uc.number} ${uc.title}: #${m[1]} không phải FEAT đang mở`);
+            }
+            core.summary.addHeading("Check Traceability").addRaw(
+              `Đã kiểm tra ${ucs.length} UC, ${feats.size} FEAT. Phát hiện ${gaps.length} GAP.`).write();
+
+            const title = "[Traceability] Báo cáo UC chưa liên kết FEAT";
+            const existing = issues.find(i => i.title === title);
+            if (gaps.length === 0) {
+              if (existing) await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: "closed" });
+              core.info("Không có GAP."); return;
+            }
+            const body = `Workflow phát hiện ${gaps.length} UC chưa truy vết tới FEAT:\n\n${gaps.join("\n")}\n\n_Cập nhật: ${new Date().toISOString()}_`;
+            if (existing) await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner, repo, title, body, labels: ["bug"] });
+            core.setFailed(`${gaps.length} UC chưa liên kết FEAT`);

@@ -1,0 +1,27 @@
+name: AI Triage
+# Bài 3b: khi có issue mới → gọi LLM để phân loại, gợi ý priority và assignee.
+# Không có secret ANTHROPIC_API_KEY thì script tự chạy chế độ mô phỏng (luật từ khoá).
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue_number: { description: "Số issue cần phân loại", required: true }
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install anthropic
+      - run: python scripts/ai_triage.py

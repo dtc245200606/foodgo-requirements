@@ -1,0 +1,27 @@
+name: "Bug Report"
+description: "Báo lỗi so với yêu cầu đã duyệt"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: input
+    id: related
+    attributes: { label: "Yêu cầu liên quan", placeholder: "UC: #8" }
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Các bước tái hiện"
+      value: |
+        1.
+        2.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "Kết quả mong đợi" }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: "Kết quả thực tế" }
+    validations: { required: true }
+  - type: dropdown
+    id: severity
+    attributes: { label: "Mức độ", options: ["Critical", "Major", "Minor", "Trivial"] }

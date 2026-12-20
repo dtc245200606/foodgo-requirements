@@ -1,0 +1,22 @@
+name: "NEED Epic"
+description: "Nhu cầu của stakeholder (cấp cao nhất)"
+title: "[NEED-xx] "
+labels: ["need", "epic", "status: draft"]
+body:
+  - type: input
+    id: need_id
+    attributes: { label: "NEED ID", placeholder: "NEED-01" }
+    validations: { required: true }
+  - type: input
+    id: stakeholder
+    attributes: { label: "Stakeholder", placeholder: "Khách hàng / Nhà hàng / Shipper" }
+  - type: textarea
+    id: description
+    attributes: { label: "Mô tả nhu cầu" }
+    validations: { required: true }
+  - type: textarea
+    id: children
+    attributes:
+      label: "Feature con (task list)"
+      value: |
+        - [ ] #
