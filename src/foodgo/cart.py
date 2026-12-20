@@ -1,4 +1,4 @@
-"""Giỏ hàng FoodGo – mã nguồn mẫu để pipeline CI có test chạy (hiện thực UC-02)."""
+"""Giỏ hàng FoodGo – hiện thực UC-02 (thêm món vào giỏ và đặt hàng)."""
 
 
 class Cart:
