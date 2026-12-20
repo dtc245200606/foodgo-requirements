@@ -17,4 +17,4 @@ class Cart:
     def checkout(self) -> dict:
         if not self.items:
             raise ValueError("Giỏ hàng trống")
-        return {"status": "Chờ xác nhận", "total": self.total()}
+        return {"status": "Cho xac nhan", "total": self.total()}
